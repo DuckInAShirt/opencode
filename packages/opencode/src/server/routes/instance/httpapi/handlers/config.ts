@@ -5,6 +5,7 @@ import { Effect } from "effect"
 import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { InstanceHttpApi } from "../api"
 import { markInstanceForDisposal } from "../lifecycle"
+import { disposeAllInstancesAndEmitGlobalDisposed } from "@/server/global-lifecycle"
 
 export const configHandlers = HttpApiBuilder.group(InstanceHttpApi, "config", (handlers) =>
   Effect.gen(function* () {
@@ -29,6 +30,11 @@ export const configHandlers = HttpApiBuilder.group(InstanceHttpApi, "config", (h
       }
     })
 
-    return handlers.handle("get", get).handle("update", update).handle("providers", providers)
+    const reload = Effect.fn("ConfigHttpApi.reload")(function* () {
+      yield* disposeAllInstancesAndEmitGlobalDisposed({ swallowErrors: true })
+      return { success: true as const }
+    })
+
+    return handlers.handle("get", get).handle("update", update).handle("providers", providers).handle("reload", reload)
   }),
 )

@@ -771,6 +771,17 @@ function App(props: { onSnapshot?: () => Promise<string[]> }) {
         category: "System",
       },
       {
+        name: "app.reload",
+        title: "Reload configuration",
+        slashName: "reload",
+        keybind: "app_reload",
+        run: () => {
+          dialog.clear()
+          sdk.client.config.reload().catch(() => toast.error("Failed to reload configuration"))
+        },
+        category: "System",
+      },
+      {
         name: "theme.switch",
         title: "Switch theme",
         slashName: "themes",
